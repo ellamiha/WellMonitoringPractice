@@ -8,9 +8,18 @@ public class Measurement
     public decimal Pressure { get; set; }
     public decimal Flow { get; set; }
 
-    public bool IsPressureeExceeded(decimal maxPressure)
+    public bool IsPressureExceeded(decimal maxPressure)
     {
         return Pressure > maxPressure; //проверка будет такая measurement.IsPressureExceeded(well.MaxPressure)
     }
-    
+
+    public decimal CalculatePressureExcess(decimal maxPressure)
+{
+    if (IsPressureExceeded(maxPressure))
+    {
+        return Pressure - maxPressure;
+    }
+
+    return 0m;
+}
 }
