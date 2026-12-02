@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WellMonitoringPractice")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8f0ef92e5341a1bdcf6057e96a9da1ba197b8ffc")]
 [assembly: System.Reflection.AssemblyProductAttribute("WellMonitoringPractice")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WellMonitoringPractice")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -26,3 +26,4 @@
 /Users/mikaylag/Documents/WellMonitoringPractice/obj/Debug/net10.0/WellMonitoringPractice.pdb
 /Users/mikaylag/Documents/WellMonitoringPractice/obj/Debug/net10.0/WellMonitoringPractice.genruntimeconfig.cache
 /Users/mikaylag/Documents/WellMonitoringPractice/obj/Debug/net10.0/ref/WellMonitoringPractice.dll
+/Users/mikaylag/Documents/WellMonitoringPractice/obj/Debug/net10.0/WellMonitoringPractice.sourcelink.json
