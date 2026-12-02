@@ -14,12 +14,12 @@ public class Measurement
     }
 
     public decimal CalculatePressureExcess(decimal maxPressure)
-{
-    if (IsPressureExceeded(maxPressure))
     {
-        return Pressure - maxPressure;
-    }
+        if (IsPressureExceeded(maxPressure))
+        {
+            return Pressure - maxPressure;
+        }
 
-    return 0m;
-}
+        return 0m;
+    }
 }

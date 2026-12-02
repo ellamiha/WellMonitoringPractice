@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore; 
+using Microsoft.EntityFrameworkCore;
 using WellMonitoringPractice.Models;
 
 namespace WellMonitoringPractice.Data;
@@ -10,4 +10,6 @@ public class MonitoringDbContext : DbContext
     {
     }
     public DbSet<Well> Wells => Set<Well>();
+    public DbSet<Measurement> Measurements => Set<Measurement>();
+    public DbSet<Recommendation> Recommendations => Set<Recommendation>();
 }
