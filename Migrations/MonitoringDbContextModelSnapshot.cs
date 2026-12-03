@@ -17,6 +17,32 @@ namespace WellMonitoringPractice.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("WellMonitoringPractice.Auth.AppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Login")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("WellMonitoringPractice.Models.Measurement", b =>
                 {
                     b.Property<int>("Id")
@@ -27,6 +53,9 @@ namespace WellMonitoringPractice.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Pressure")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PressureLimit")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("TimeRecorded")
@@ -67,7 +96,8 @@ namespace WellMonitoringPractice.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MeasurementId");
+                    b.HasIndex("MeasurementId")
+                        .IsUnique();
 
                     b.ToTable("Recommendations");
                 });

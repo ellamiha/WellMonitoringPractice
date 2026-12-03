@@ -6,6 +6,7 @@ public class Measurement
     public int WellId { get; set; }
     public DateTimeOffset TimeRecorded { get; set; }
     public decimal Pressure { get; set; }
+    public decimal PressureLimit { get; set; }
     public decimal Flow { get; set; }
 
     public bool IsPressureExceeded(decimal maxPressure)
