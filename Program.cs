@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using WellMonitoringPractice.Data;
+using WellMonitoringPractice.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+
+builder.Services.AddScoped<WellService>();//используй экземпляр до конца запроса
 
 var connectionString = builder.Configuration.GetConnectionString("MonitoringDb")// получит == Data Source=monitoring.db
     ?? throw new InvalidOperationException("Не задана строка подключения MonitoringDb");
