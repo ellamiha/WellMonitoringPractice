@@ -11,14 +11,15 @@ public class MonitoringDbContext : DbContext
     {
     }
     public DbSet<AppUser> Users => Set<AppUser>();
-    public DbSet<Well> Wells => Set<Well>();
+    public DbSet<Well> Wells => Set<Well>();//обьявление СВОЙСТВА Wells
+    //возвращает набор для работы со скважинами в этом контексте
     public DbSet<Measurement> Measurements => Set<Measurement>();
     public DbSet<Recommendation> Recommendations => Set<Recommendation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<AppUser>().HasIndex(u => u.Login).IsUnique();
-        modelBuilder.Entity<Recommendation>().HasIndex(r => r.MeasurementId).IsUnique();
+        modelBuilder.Entity<AppUser>().HasIndex(u => u.Login).IsUnique();//логины УНИКАЛЬНЫЕ
+        modelBuilder.Entity<Recommendation>().HasIndex(r => r.MeasurementId).IsUnique();//у одного измерения может быть ноль или одна рекомендация
         modelBuilder.Entity<Measurement>()
             .HasOne<Well>()//у каждого измерения есть одна скважина
             .WithMany()//у скважины может быть много измерений

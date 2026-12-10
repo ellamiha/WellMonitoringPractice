@@ -10,11 +10,20 @@ namespace WellMonitoringPractice.Controllers;
 public class WellsController(WellService service) : ControllerBase
 {
     [HttpGet]
-    public IActionResult List() => Ok(service.List());
+    public IActionResult List() => Ok(service.List());//вернуть HTTPответ с нужным кодом и, при необходимости, данными
 
     [HttpGet("{id:int}")]
-    public IActionResult Get(int id) =>
-        service.Find(id) is { } well ? Ok(well) : NotFound();
+    public IActionResult Get(int id)
+    {
+        var well = service.Find(id);
+
+        if (well == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(well);
+    }
 
     [HttpPost, Authorize(Roles = "Admin")]
     public IActionResult Create(CreateWellRequest request)
@@ -38,6 +47,23 @@ public class WellsController(WellService service) : ControllerBase
         catch (InvalidOperationException e) { return Conflict(e.Message); }
     }
 
-    private static bool Valid(CreateWellRequest r) =>
-        !string.IsNullOrWhiteSpace(r.Name) && r.PlannedFlow > 0 && r.MaxPressure > 0;
+    private static bool Valid(CreateWellRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
+        {
+            return false;
+        }
+
+        if (request.PlannedFlow <= 0)
+        {
+            return false;
+        }
+
+        if (request.MaxPressure <= 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
 }

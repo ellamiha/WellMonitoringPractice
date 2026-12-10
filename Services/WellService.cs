@@ -7,7 +7,7 @@ namespace WellMonitoringPractice.Services;
 
 public class WellService(MonitoringDbContext db)
 {
-    public List<Well> List() => db.Wells.AsNoTracking().OrderBy(w => w.Id).ToList();
+    public List<Well> List() => db.Wells.AsNoTracking().OrderBy(w => w.Id).ToList();//AsNoTracking эти объекты нужны для чтения сорт по Id и преобразование в список
     public Well? Find(int id) => db.Wells.Find(id);
 
     public Well Create(CreateWellRequest request)
@@ -41,7 +41,7 @@ public class WellService(MonitoringDbContext db)
         return true;
     }
 
-    private static void Apply(Well well, CreateWellRequest request)
+    private static void Apply(Well well, CreateWellRequest request)//для его работы достаточно переданных параметров
     {
         well.Name = request.Name.Trim();
         well.ChangePlannedFlow(request.PlannedFlow);

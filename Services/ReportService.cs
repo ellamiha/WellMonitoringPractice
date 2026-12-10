@@ -21,22 +21,44 @@ public class ReportService(MonitoringDbContext db)
         }).ToList();
     }
 
-    public object Exceedances() =>
-        (from m in db.Measurements.AsNoTracking()
-         join w in db.Wells on m.WellId equals w.Id
-         where m.Pressure > m.PressureLimit
-         orderby m.Id
-         select new { wellId = w.Id, w.Name, measurementId = m.Id, m.TimeRecorded,
-             m.Pressure, limit = m.PressureLimit, excess = m.Pressure - m.PressureLimit }).ToList();
+    public object Exceedances()
+    {
+        return db.Measurements.AsNoTracking()
+            .Where(m => m.Pressure > m.PressureLimit)
+            .Join(db.Wells, m => m.WellId, w => w.Id, (m, w) => new { m, w })
+            .OrderBy(row => row.m.Id)
+            .Select(row => new
+            {
+                wellId = row.w.Id,
+                row.w.Name,
+                measurementId = row.m.Id,
+                row.m.TimeRecorded,
+                row.m.Pressure,
+                limit = row.m.PressureLimit,
+                excess = row.m.Pressure - row.m.PressureLimit
+            })
+            .ToList();
+    }
 
     public object Journal(RecommendationStatus? status)
     {
-        var entries = from r in db.Recommendations.AsNoTracking()
-                      join m in db.Measurements on r.MeasurementId equals m.Id
-                      join w in db.Wells on m.WellId equals w.Id
-                      select new { recommendationId = r.Id, wellId = w.Id, w.Name, r.MeasurementId,
-                          m.TimeRecorded, r.CreatedAt, r.Text, r.Reason, r.Status };
-        return entries.Where(e => status == null || e.Status == status)
-                      .OrderBy(e => e.recommendationId).ToList();
+        return db.Recommendations.AsNoTracking()
+            .Where(r => status == null || r.Status == status)
+            .Join(db.Measurements, r => r.MeasurementId, m => m.Id, (r, m) => new { r, m })
+            .Join(db.Wells, row => row.m.WellId, w => w.Id, (row, w) => new { row.r, row.m, w })
+            .OrderBy(row => row.r.Id)
+            .Select(row => new
+            {
+                recommendationId = row.r.Id,
+                wellId = row.w.Id,
+                row.w.Name,
+                row.r.MeasurementId,
+                row.m.TimeRecorded,
+                row.r.CreatedAt,
+                row.r.Text,
+                row.r.Reason,
+                row.r.Status
+            })
+            .ToList();
     }
 }
