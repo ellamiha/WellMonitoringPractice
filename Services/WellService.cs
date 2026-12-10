@@ -34,7 +34,7 @@ public class WellService(MonitoringDbContext db)
         var well = Find(id);
         if (well == null) return false;
         if (db.Measurements.Any(m => m.WellId == id))
-            throw new InvalidOperationException("У скважины есть измерения.");
+            throw new InvalidOperationException("У скважины есть измерения");
         db.Wells.Remove(well);
         db.SaveChanges();
         tx.Commit();

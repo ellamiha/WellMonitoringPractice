@@ -14,9 +14,9 @@ public class RecommendationService(MonitoringDbContext db, MeasurementService me
         using var tx = db.Database.BeginTransaction();
         var m = measurements.Find(measurementId) ?? throw new KeyNotFoundException();
         if (!measurements.EpisodeStarts(m.WellId).ContainsKey(m.Id))
-            throw new InvalidOperationException("Этот замер не начинает превышение.");
+            throw new InvalidOperationException("Этот замер не начинает превышение");
         if (db.Recommendations.Any(r => r.MeasurementId == m.Id))
-            throw new InvalidOperationException("Рекомендация уже существует.");
+            throw new InvalidOperationException("Рекомендация уже существует");
         var rec = MeasurementService.NewRecommendation(m);
         db.Recommendations.Add(rec);
         db.SaveChanges();

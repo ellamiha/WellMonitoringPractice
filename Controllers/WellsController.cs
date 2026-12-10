@@ -28,7 +28,7 @@ public class WellsController(WellService service) : ControllerBase
     [HttpPost, Authorize(Roles = "Admin")]
     public IActionResult Create(CreateWellRequest request)
     {
-        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел.");
+        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел");
         var well = service.Create(request);
         return CreatedAtAction(nameof(Get), new { id = well.Id }, well);
     }
@@ -36,7 +36,7 @@ public class WellsController(WellService service) : ControllerBase
     [HttpPut("{id:int}"), Authorize(Roles = "Admin")]
     public IActionResult Update(int id, CreateWellRequest request)
     {
-        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел.");
+        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел");
         return service.Update(id, request) ? NoContent() : NotFound();
     }
 
