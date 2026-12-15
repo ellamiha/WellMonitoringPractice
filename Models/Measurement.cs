@@ -1,9 +1,15 @@
+using System.Text.Json.Serialization;
+
 namespace WellMonitoringPractice.Models;
 
 public class Measurement
 {
     public int Id { get; set; }
     public int WellId { get; set; }
+
+    [JsonIgnore]
+    public Well Well { get; private set; } = null!;
+
     public DateTimeOffset TimeRecorded { get; set; }
     public decimal Pressure { get; set; }
     public decimal PressureLimit { get; set; }

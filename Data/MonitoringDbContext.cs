@@ -21,15 +21,15 @@ public class MonitoringDbContext : DbContext
         modelBuilder.Entity<AppUser>().HasIndex(u => u.Login).IsUnique();//логины УНИКАЛЬНЫЕ
         modelBuilder.Entity<Recommendation>().HasIndex(r => r.MeasurementId).IsUnique();//у одного измерения может быть ноль или одна рекомендация
         modelBuilder.Entity<Measurement>()
-            .HasOne<Well>()//у каждого измерения есть одна скважина
-            .WithMany()//у скважины может быть много измерений
+            .HasOne(m => m.Well)//у каждого измерения есть одна скважина
+            .WithMany(w => w.Measurements)//у скважины может быть много измерений
             .HasForeignKey(m => m.WellId)//возьми измерение m(measurement) и выбери у него свойство WellId
             .OnDelete(DeleteBehavior.Restrict);//если у скважины есть замеры, удалить её нельзя
         //Recommendation.MeasurementId ссылается на Measurement.Id
         modelBuilder.Entity<Recommendation>()
-            .HasOne<Measurement>()
-            .WithMany()
-            .HasForeignKey(r => r.MeasurementId)
+            .HasOne(r => r.Measurement)
+            .WithOne()
+            .HasForeignKey<Recommendation>(r => r.MeasurementId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 

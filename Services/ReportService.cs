@@ -8,13 +8,24 @@ public class ReportService(MonitoringDbContext db)
 {
     public object Summary()
     {
-        var points = db.Measurements.AsNoTracking().ToList().ToLookup(m => m.WellId);
-        return db.Wells.AsNoTracking().OrderBy(w => w.Id).ToList().Select(w =>
+        var wells = db.Wells.AsNoTracking()
+            .Include(w => w.Measurements)
+            .OrderBy(w => w.Id)
+            .ToList();
+
+        return wells.Select(w =>
         {
-            var m = points[w.Id].OrderByDescending(p => p.TimeRecorded).ThenByDescending(p => p.Id).FirstOrDefault();
+            var m = w.Measurements
+                .OrderByDescending(point => point.TimeRecorded)
+                .ThenByDescending(point => point.Id)
+                .FirstOrDefault();
+
             return new
             {
-                wellId = w.Id, w.Name, w.PlannedFlow, flow = m?.Flow,
+                wellId = w.Id,
+                w.Name,
+                w.PlannedFlow,
+                flow = m?.Flow,
                 planPercent = m == null ? (decimal?)null : w.CalculatePlanPercent(m.Flow),
                 timeRecorded = m?.TimeRecorded
             };
@@ -23,42 +34,44 @@ public class ReportService(MonitoringDbContext db)
 
     public object Exceedances()
     {
-        return db.Measurements.AsNoTracking()
+        var measurements = db.Measurements.AsNoTracking()
+            .Include(m => m.Well)
             .Where(m => m.Pressure > m.PressureLimit)
-            .Join(db.Wells, m => m.WellId, w => w.Id, (m, w) => new { m, w })
-            .OrderBy(row => row.m.Id)
-            .Select(row => new
-            {
-                wellId = row.w.Id,
-                row.w.Name,
-                measurementId = row.m.Id,
-                row.m.TimeRecorded,
-                row.m.Pressure,
-                limit = row.m.PressureLimit,
-                excess = row.m.Pressure - row.m.PressureLimit
-            })
+            .OrderBy(m => m.Id)
             .ToList();
+
+        return measurements.Select(m => new
+        {
+            wellId = m.WellId,
+            m.Well.Name,
+            measurementId = m.Id,
+            m.TimeRecorded,
+            m.Pressure,
+            limit = m.PressureLimit,
+            excess = m.CalculatePressureExcess(m.PressureLimit)
+        }).ToList();
     }
 
     public object Journal(RecommendationStatus? status)
     {
-        return db.Recommendations.AsNoTracking()
+        var recommendations = db.Recommendations.AsNoTracking()
+            .Include(r => r.Measurement)
+            .ThenInclude(m => m.Well)
             .Where(r => status == null || r.Status == status)
-            .Join(db.Measurements, r => r.MeasurementId, m => m.Id, (r, m) => new { r, m })
-            .Join(db.Wells, row => row.m.WellId, w => w.Id, (row, w) => new { row.r, row.m, w })
-            .OrderBy(row => row.r.Id)
-            .Select(row => new
-            {
-                recommendationId = row.r.Id,
-                wellId = row.w.Id,
-                row.w.Name,
-                row.r.MeasurementId,
-                row.m.TimeRecorded,
-                row.r.CreatedAt,
-                row.r.Text,
-                row.r.Reason,
-                row.r.Status
-            })
+            .OrderBy(r => r.Id)
             .ToList();
+
+        return recommendations.Select(r => new
+        {
+            recommendationId = r.Id,
+            wellId = r.Measurement.WellId,
+            r.Measurement.Well.Name,
+            r.MeasurementId,
+            r.Measurement.TimeRecorded,
+            r.CreatedAt,
+            r.Text,
+            r.Reason,
+            r.Status
+        }).ToList();
     }
 }

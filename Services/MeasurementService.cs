@@ -77,12 +77,10 @@ public class MeasurementService(MonitoringDbContext db)
     private void Reconcile(int wellId, Dictionary<int, Measurement> before)
     {
         var after = EpisodeStarts(wellId);
-        var measurementIds = db.Measurements
-            .Where(m => m.WellId == wellId)
-            .Select(m => m.Id);
-        var existing = db.Recommendations//уже записанные рекомендации
-            .Where(r => measurementIds.Contains(r.MeasurementId))
+        var existing = db.Recommendations
+            .Where(r => r.Measurement.WellId == wellId)
             .ToList();
+
         foreach (var rec in existing)
         {
             after.TryGetValue(rec.MeasurementId, out var point);
