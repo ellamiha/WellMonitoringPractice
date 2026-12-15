@@ -1,28 +1,50 @@
+using Microsoft.EntityFrameworkCore;
 using WellMonitoringPractice.Data;
 using WellMonitoringPractice.Dtos;
 using WellMonitoringPractice.Models;
 
 namespace WellMonitoringPractice.Services;
 
-public class WellService
+public class WellService(MonitoringDbContext db)
 {
-    private readonly MonitoringDbContext _db; //после создания сервиса этому полю нельзя присвоить другой контекст
+    public List<Well> List() => db.Wells.AsNoTracking().OrderBy(w => w.Id).ToList();//AsNoTracking эти объекты нужны для чтения сорт по Id и преобразование в список
+    public Well? Find(int id) => db.Wells.Find(id);
 
-    public WellService(MonitoringDbContext db) //сервис получает контекст базы
-    {
-        _db = db;//поле _db
-    }
     public Well Create(CreateWellRequest request)
     {
         var well = new Well();
-
-        well.Name = request.Name;
-        well.MaxPressure = request.MaxPressure;
-        well.ChangePlannedFlow(request.PlannedFlow);
-
-        _db.Wells.Add(well);
-        _db.SaveChanges();
-
+        Apply(well, request);
+        db.Wells.Add(well);
+        db.SaveChanges();
         return well;
+    }
+
+    public bool Update(int id, CreateWellRequest request)
+    {
+        var well = Find(id);
+        if (well == null) return false;
+        Apply(well, request);
+        db.SaveChanges();
+        return true;
+    }
+
+    public bool Delete(int id)
+    {
+        using var tx = db.Database.BeginTransaction();
+        var well = Find(id);
+        if (well == null) return false;
+        if (db.Measurements.Any(m => m.WellId == id))
+            throw new InvalidOperationException("У скважины есть измерения");
+        db.Wells.Remove(well);
+        db.SaveChanges();
+        tx.Commit();
+        return true;
+    }
+
+    private static void Apply(Well well, CreateWellRequest request)//для его работы достаточно переданных параметров
+    {
+        well.Name = request.Name.Trim();
+        well.ChangePlannedFlow(request.PlannedFlow);
+        well.MaxPressure = request.MaxPressure;
     }
 }

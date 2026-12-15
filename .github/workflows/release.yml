@@ -1,0 +1,22 @@
+name: publish course release
+on:
+  push:
+    tags: ['course-v*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet publish -c Release -p:UseAppHost=false -o "$RUNNER_TEMP/well-release"
+      - name: package and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp README.md "$RUNNER_TEMP/well-release/"
+          (cd "$RUNNER_TEMP/well-release" && zip -qr "$RUNNER_TEMP/well-release.zip" .)
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/well-release.zip" postman/wells.postman_collection.json README.md --verify-tag --title "Мониторинг скважин $GITHUB_REF_NAME" --notes "Учебный Web API, сборка Release, коллекция из 20 запросов и руководство."

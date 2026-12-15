@@ -1,30 +1,69 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WellMonitoringPractice.Dtos;
 using WellMonitoringPractice.Services;
 
 namespace WellMonitoringPractice.Controllers;
 
-[ApiController]
+[ApiController, Authorize]
 [Route("api/wells")]
-public class WellsController : ControllerBase
+public class WellsController(WellService service) : ControllerBase
 {
-    private readonly WellService _service;
+    [HttpGet]
+    public IActionResult List() => Ok(service.List());//вернуть HTTPответ с нужным кодом и, при необходимости, данными
 
-    public WellsController(WellService service)
+    [HttpGet("{id:int}")]
+    public IActionResult Get(int id)
     {
-        _service = service;
+        var well = service.Find(id);
+
+        if (well == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(well);
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "Admin")]
     public IActionResult Create(CreateWellRequest request)
     {
+        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел");
+        var well = service.Create(request);
+        return CreatedAtAction(nameof(Get), new { id = well.Id }, well);
+    }
+
+    [HttpPut("{id:int}"), Authorize(Roles = "Admin")]
+    public IActionResult Update(int id, CreateWellRequest request)
+    {
+        if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел");
+        return service.Update(id, request) ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("{id:int}"), Authorize(Roles = "Admin")]
+    public IActionResult Delete(int id)
+    {
+        try { return service.Delete(id) ? NoContent() : NotFound(); }
+        catch (InvalidOperationException e) { return Conflict(e.Message); }
+    }
+
+    private static bool Valid(CreateWellRequest request)
+    {
         if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest("Укажите название скважины.");
+        {
+            return false;
+        }
 
-        if (request.PlannedFlow <= 0 || request.MaxPressure <= 0)
-            return BadRequest("Плановый расход и допустимое давление должны быть больше нуля.");
+        if (request.PlannedFlow <= 0)
+        {
+            return false;
+        }
 
-        var well = _service.Create(request);
-        return StatusCode(201, well);
+        if (request.MaxPressure <= 0)
+        {
+            return false;
+        }
+
+        return true;
     }
 }
