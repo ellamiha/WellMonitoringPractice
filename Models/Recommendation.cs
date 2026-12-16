@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace WellMonitoringPractice.Models;
 
 public enum RecommendationStatus
@@ -14,7 +12,6 @@ public class Recommendation
     public int Id { get; set; }
     public int MeasurementId { get; set; }
 
-    [JsonIgnore]
     public Measurement Measurement { get; private set; } = null!;
 
     public DateTimeOffset CreatedAt { get; set; }//только когда была создана сама рекомендация, а не принято решение

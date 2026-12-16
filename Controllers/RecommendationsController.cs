@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WellMonitoringPractice.Models;
 using WellMonitoringPractice.Services;
 
 namespace WellMonitoringPractice.Controllers;
@@ -11,10 +12,10 @@ public record RecommendationRequest(int MeasurementId);
 public class RecommendationsController(RecommendationService service) : ControllerBase
 {
     [HttpGet]
-    public IActionResult List() => Ok(service.List());
+    public IActionResult List() => Ok(service.List().Select(r => ToResponse(r)));
 
     [HttpGet("{id:int}")]
-    public IActionResult Get(int id) => service.Find(id) is { } r ? Ok(r) : NotFound();
+    public IActionResult Get(int id) => service.Find(id) is { } r ? Ok(ToResponse(r)) : NotFound();
 
     [HttpPost, Authorize(Roles = "Admin")]
     public IActionResult Create(RecommendationRequest request)
@@ -22,7 +23,7 @@ public class RecommendationsController(RecommendationService service) : Controll
         try
         {
             var r = service.Create(request.MeasurementId);
-            return CreatedAtAction(nameof(Get), new { id = r.Id }, r);
+            return CreatedAtAction(nameof(Get), new { id = r.Id }, ToResponse(r));
         }
         catch (KeyNotFoundException) { return NotFound(); }
         catch (InvalidOperationException e) { return Conflict(e.Message); }
@@ -36,10 +37,23 @@ public class RecommendationsController(RecommendationService service) : Controll
 
     private IActionResult Review(int id, bool accept)
     {
-        try { return service.Review(id, accept) is { } r ? Ok(r) : NotFound(); }
+        try { return service.Review(id, accept) is { } r ? Ok(ToResponse(r)) : NotFound(); }
         catch (InvalidOperationException e) { return Conflict(e.Message); }
     }
 
     [HttpDelete("{id:int}"), Authorize(Roles = "Admin")]
     public IActionResult Delete(int id) => service.Delete(id) ? NoContent() : NotFound();
+
+    private static object ToResponse(Recommendation r)
+    {
+        return new
+        {
+            r.Id,
+            r.MeasurementId,
+            r.CreatedAt,
+            r.Text,
+            r.Reason,
+            r.Status
+        };
+    }
 }

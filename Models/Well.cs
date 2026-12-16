@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace WellMonitoringPractice.Models;
 
 public class Well
@@ -9,7 +7,6 @@ public class Well
     public decimal PlannedFlow { get; private set; }
     public decimal MaxPressure {get;set; }
 
-    [JsonIgnore]
     public ICollection<Measurement> Measurements { get; } = new List<Measurement>();
 
     public decimal CalculatePlanPercent(decimal actualFlow)

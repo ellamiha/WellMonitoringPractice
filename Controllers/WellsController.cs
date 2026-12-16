@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WellMonitoringPractice.Dtos;
+using WellMonitoringPractice.Models;
 using WellMonitoringPractice.Services;
 
 namespace WellMonitoringPractice.Controllers;
@@ -10,7 +11,7 @@ namespace WellMonitoringPractice.Controllers;
 public class WellsController(WellService service) : ControllerBase
 {
     [HttpGet]
-    public IActionResult List() => Ok(service.List());//вернуть HTTPответ с нужным кодом и, при необходимости, данными
+    public IActionResult List() => Ok(service.List().Select(well => ToResponse(well)));//вернуть HTTPответ с нужным кодом и, при необходимости, данными
 
     [HttpGet("{id:int}")]
     public IActionResult Get(int id)
@@ -22,7 +23,7 @@ public class WellsController(WellService service) : ControllerBase
             return NotFound();
         }
 
-        return Ok(well);
+        return Ok(ToResponse(well));
     }
 
     [HttpPost, Authorize(Roles = "Admin")]
@@ -30,7 +31,7 @@ public class WellsController(WellService service) : ControllerBase
     {
         if (!Valid(request)) return BadRequest("Укажите название и положительные план и предел");
         var well = service.Create(request);
-        return CreatedAtAction(nameof(Get), new { id = well.Id }, well);
+        return CreatedAtAction(nameof(Get), new { id = well.Id }, ToResponse(well));
     }
 
     [HttpPut("{id:int}"), Authorize(Roles = "Admin")]
@@ -65,5 +66,16 @@ public class WellsController(WellService service) : ControllerBase
         }
 
         return true;
+    }
+
+    private static object ToResponse(Well well)
+    {
+        return new
+        {
+            well.Id,
+            well.Name,
+            well.PlannedFlow,
+            well.MaxPressure
+        };
     }
 }
